@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ClipSync</title>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#1a73e8;--blue2:#1558b0;--blue-bg:#e8f0fe;--blue-soft:#c5d9fb;
+  --bg:#fff;--bg2:#f8f9fa;--bg3:#f1f3f4;
+  --border:#e0e0e0;--border2:#bdc1c6;
+  --text:#202124;--text2:#5f6368;--text3:#9aa0a6;
+  --green:#188038;--green-bg:#e6f4ea;--green-text:#137333;
+  --r:16px;--r-sm:10px;--r-pill:100px;
+  --font:'Mitr',sans-serif;--tr:0.15s ease;
+}
+[data-theme=dark]{
+  --bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#3a3a3c;
+  --border:#38383a;--border2:#545458;
+  --text:#f2f2f7;--text2:#aeaeb2;--text3:#636366;
+  --blue-bg:#0d2b5e;--blue-soft:#1a3d7a;
+  --green-bg:#0a2e14;--green-text:#34c759;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg2);color:var(--text);min-height:100vh;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+
+/* TOPBAR */
+.topbar{position:sticky;top:0;z-index:99;background:var(--bg);border-bottom:1px solid var(--border);height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:8px}
+.logo{font-size:19px;font-weight:600;color:var(--text);letter-spacing:-.3px;display:flex;align-items:center;gap:8px}
+.logo-dot{width:9px;height:9px;border-radius:50%;background:var(--blue)}
+.topbar-right{display:flex;gap:6px;align-items:center}
+.tb-btn{height:34px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--bg2);font-family:var(--font);font-size:12px;font-weight:500;color:var(--text2);cursor:pointer;display:flex;align-items:center;gap:5px;padding:0 11px;transition:all var(--tr)}
+.tb-btn:hover{background:var(--bg3);border-color:var(--border2)}
+.tb-btn svg{width:15px;height:15px;flex-shrink:0}
+
+/* PAGE */
+.page{max-width:460px;margin:0 auto;padding:20px 14px 120px}
+
+/* SECTION */
+.sec-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sec-num{width:22px;height:22px;border-radius:6px;background:var(--blue);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sec-title{font-size:13px;font-weight:600;color:var(--text)}
+.gap{height:18px}
+.gap-sm{height:10px}
+
+/* CARD */
+.card{background:var(--bg);border-radius:var(--r);border:1px solid var(--border);overflow:hidden}
+.card-p{padding:14px}
+
+/* CAPTION TABS */
+.tab-row{display:flex;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;background:var(--bg)}
+.tab-row::-webkit-scrollbar{display:none}
+.tab{padding:11px 14px;font-family:var(--font);font-size:12px;font-weight:500;color:var(--text3);cursor:pointer;white-space:nowrap;border-bottom:2.5px solid transparent;transition:all var(--tr);display:flex;align-items:center;gap:6px;flex-shrink:0}
+.tab:hover{color:var(--text2)}
+.tab.on{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-logo{width:14px;height:14px;object-fit:contain;flex-shrink:0}
+
+/* TEXTAREA */
+.cap-area{width:100%;border:none;outline:none;background:transparent;font-family:var(--font);font-size:14px;color:var(--text);resize:none;min-height:90px;line-height:1.6;padding:0}
+.cap-area::placeholder{color:var(--text3)}
+.cap-footer{display:flex;align-items:center;justify-content:space-between;padding-top:8px;margin-top:8px;border-top:1px solid var(--border)}
+.char-c{font-size:11px;color:var(--text3)}
+.copy-cap-btn{height:30px;padding:0 14px;border-radius:var(--r-pill);border:1px solid var(--border2);background:transparent;font-family:var(--font);font-size:12px;font-weight:500;color:var(--text2);cursor:pointer;display:flex;align-items:center;gap:5px;transition:all var(--tr)}
+.copy-cap-btn:hover{background:var(--bg2)}
+.copy-cap-btn.ok{background:var(--green-bg);border-color:var(--green);color:var(--green-text)}
+
+/* HASHTAG */
+.hash-box{border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg2);padding:10px 12px;display:flex;flex-wrap:wrap;gap:7px;align-items:center;min-height:46px;cursor:text;transition:border-color var(--tr)}
+.hash-box:focus-within{border-color:var(--blue);background:var(--bg)}
+.htag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:var(--r-pill);background:var(--blue-bg);border:1px solid var(--blue-soft);font-size:12px;font-weight:500;color:var(--blue);cursor:default}
+[data-theme=dark] .htag{color:#7ab3f5}
+.htag-x{width:15px;height:15px;border-radius:50%;border:none;background:var(--blue-soft);cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center;color:var(--blue);padding:0;flex-shrink:0;transition:all var(--tr)}
+.htag-x:hover{background:var(--blue);color:#fff}
+.hash-ghost{border:none;outline:none;background:transparent;font-family:var(--font);font-size:13px;color:var(--text);min-width:80px;flex:1}
+.hash-ghost::placeholder{color:var(--text3)}
+
+/* PRESET ROW */
+.preset-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.preset-chip{padding:5px 13px;border-radius:var(--r-pill);background:var(--bg3);border:1px solid var(--border);font-family:var(--font);font-size:12px;font-weight:400;color:var(--text2);cursor:pointer;transition:all var(--tr);display:flex;align-items:center;gap:5px}
+.preset-chip:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+.preset-chip.save-btn{border-style:dashed}
+.preset-label{font-size:11px;color:var(--text3);margin-bottom:6px;font-weight:400}
+
+/* PLATFORM TOGGLES */
+.plat-list{display:flex;flex-direction:column;gap:1px;border-radius:var(--r);overflow:hidden;border:1px solid var(--border)}
+.plat-row{background:var(--bg);padding:13px 15px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:background var(--tr);border-bottom:1px solid var(--border)}
+.plat-row:last-child{border-bottom:none}
+.plat-row:hover{background:var(--bg2)}
+.plat-icon{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
+.plat-icon svg{width:22px;height:22px}
+.plat-info{flex:1;min-width:0}
+.plat-name{font-size:14px;font-weight:500}
+.plat-hint{font-size:11px;color:var(--text3);margin-top:1px}
+.toggle{width:46px;height:27px;border-radius:var(--r-pill);background:var(--bg3);border:1.5px solid var(--border2);position:relative;cursor:pointer;transition:all var(--tr);flex-shrink:0}
+.toggle.on{background:var(--blue);border-color:var(--blue)}
+.toggle-knob{position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#fff;transition:left var(--tr);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.toggle.on .toggle-knob{left:21px}
+
+/* QUEUE */
+.queue-list{display:flex;flex-direction:column;gap:8px}
+.queue-item{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:13px 14px;display:flex;align-items:center;gap:12px;transition:all var(--tr)}
+.queue-item.active-item{border-color:var(--blue);background:var(--blue-bg)}
+.queue-item.done-item{border-color:var(--green);background:var(--green-bg);opacity:.8}
+.qi-icon{width:40px;height:40px;border-radius:11px;flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.qi-icon svg{width:22px;height:22px}
+.qi-info{flex:1;min-width:0}
+.qi-name{font-size:14px;font-weight:500}
+.qi-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.qi-btn{height:36px;padding:0 16px;border-radius:var(--r-pill);border:none;font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all var(--tr)}
+.qi-btn.go{background:var(--blue);color:#fff}
+.qi-btn.go:hover{background:var(--blue2)}
+.qi-btn.go:active{opacity:.8}
+.qi-btn.done-btn{background:var(--green-bg);color:var(--green-text);border:1px solid var(--green)}
+.qi-btn.wait{background:var(--bg3);color:var(--text3);cursor:not-allowed}
+
+/* CHECK BOX */
+.cl-box{width:22px;height:22px;border-radius:6px;border:2px solid var(--border2);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all var(--tr);background:var(--bg2)}
+.cl-box.on{background:var(--green);border-color:var(--green)}
+.cl-box svg{opacity:0;transition:opacity var(--tr)}
+.cl-box.on svg{opacity:1}
+
+/* COPY ALL */
+.copy-all-btn{width:100%;height:48px;border-radius:var(--r);background:var(--bg);border:1.5px solid var(--border2);font-family:var(--font);font-size:14px;font-weight:500;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;transition:all var(--tr)}
+.copy-all-btn:hover{background:var(--bg2)}
+.copy-all-btn.ok{background:var(--green-bg);border-color:var(--green);color:var(--green-text)}
+
+/* TIP */
+.tip{background:var(--blue-bg);border-radius:var(--r-sm);padding:11px 13px;font-size:12px;color:var(--blue2);line-height:1.55;display:flex;gap:8px;margin-bottom:10px}
+[data-theme=dark] .tip{color:#7ab3f5}
+.tip-icon{flex-shrink:0;font-size:14px;margin-top:1px}
+
+/* PROGRESS */
+.prog-wrap{margin-top:14px}
+.prog-header{display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-bottom:6px}
+.prog-track{height:5px;background:var(--bg3);border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.prog-fill{height:100%;background:var(--blue);border-radius:10px;transition:width .5s ease;width:0%}
+
+/* FAB */
+.fab-bar{position:fixed;bottom:0;left:0;right:0;z-index:99;background:var(--bg);border-top:1px solid var(--border);padding:10px 14px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.fab-inner{max-width:460px;margin:0 auto}
+.fab{width:100%;height:52px;border-radius:var(--r);background:var(--blue);color:#fff;border:none;font-family:var(--font);font-size:16px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all var(--tr)}
+.fab:hover{background:var(--blue2)}
+.fab:active{opacity:.85;transform:scale(.99)}
+.fab:disabled{opacity:.38;cursor:not-allowed;transform:none}
+.fab-hint{font-size:11px;color:var(--text3);text-align:center;margin-top:5px}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity var(--tr)}
+.modal-bg.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg);border-radius:20px 20px 0 0;padding:20px 16px 32px;width:100%;max-width:460px;transform:translateY(40px);transition:transform var(--tr)}
+.modal-bg.open .modal{transform:translateY(0)}
+.modal-title{font-size:15px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.modal-close{width:28px;height:28px;border-radius:50%;background:var(--bg3);border:none;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--text2)}
+.modal-input{width:100%;height:42px;border:1px solid var(--border2);border-radius:var(--r-sm);background:var(--bg2);font-family:var(--font);font-size:14px;color:var(--text);padding:0 12px;outline:none;transition:border-color var(--tr)}
+.modal-input:focus{border-color:var(--blue);background:var(--bg)}
+.modal-save-btn{width:100%;height:46px;border-radius:var(--r);background:var(--blue);color:#fff;border:none;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;margin-top:10px;transition:all var(--tr)}
+.modal-save-btn:hover{background:var(--blue2)}
+
+/* TOAST */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--text);color:var(--bg);padding:10px 20px;border-radius:var(--r-pill);font-size:13px;font-weight:500;z-index:999;opacity:0;pointer-events:none;transition:all .22s;white-space:nowrap;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* PLAT BG COLORS */
+.bg-tt{background:#010101}
+.bg-ig{background:radial-gradient(circle at 30% 110%,#f09433,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888)}
+.bg-fb{background:#1877f2}
+.bg-yt{background:#ff0000}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo"><div class="logo-dot"></div>ClipSync</div>
+  <div class="topbar-right">
+    <button class="tb-btn" onclick="toggleLang()" id="langBtn">
+      <span id="langFlag">🇹🇭</span><span id="langTxt">TH</span>
+    </button>
+    <button class="tb-btn" onclick="toggleTheme()" id="themeBtn">
+      <span id="themeIco">🌙</span>
+    </button>
+  </div>
+</header>
+
+<main class="page">
+
+  <!-- ① CAPTION -->
+  <div class="sec-head">
+    <div class="sec-num">1</div>
+    <div class="sec-title" data-th="เขียน Caption" data-en="Write Caption">เขียน Caption</div>
+  </div>
+
+  <div class="card">
+    <div class="tab-row" id="tabRow"></div>
+    <div class="card-p">
+      <textarea class="cap-area" id="capArea" placeholder="" oninput="onCapType()" spellcheck="false"></textarea>
+      <div class="cap-footer">
+        <span class="char-c" id="charC">0</span>
+        <button class="copy-cap-btn" id="cpCapBtn" onclick="copyCap()">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          <span data-th="Copy" data-en="Copy">Copy</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="gap-sm"></div>
+
+  <!-- HASHTAG -->
+  <div class="card card-p">
+    <div class="preset-label" data-th="# Hashtag" data-en="# Hashtag"># Hashtag</div>
+    <div class="hash-box" id="hashBox" onclick="document.getElementById('hashIn').focus()">
+      <input class="hash-ghost" id="hashIn" placeholder="#พิมพ์แล้วกด Enter" data-ph-th="#พิมพ์แล้วกด Enter" data-ph-en="#Type then Enter" onkeydown="addHash(event)">
+    </div>
+    <div style="margin-top:10px">
+      <div class="preset-label" data-th="ชุด Hashtag ที่บันทึกไว้" data-en="Saved Hashtag Presets">ชุด Hashtag ที่บันทึกไว้</div>
+      <div class="preset-row" id="presetRow">
+        <div class="preset-chip save-btn" onclick="openSaveModal()">
+          <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span data-th="บันทึกชุดนี้" data-en="Save preset">บันทึกชุดนี้</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gap"></div>
+
+  <!-- ② PLATFORMS -->
+  <div class="sec-head">
+    <div class="sec-num">2</div>
+    <div class="sec-title" data-th="เลือกช่องทาง" data-en="Select Channels">เลือกช่องทาง</div>
+  </div>
+
+  <div class="plat-list">
+    <div class="plat-row" onclick="togglePlat('tt')">
+      <div class="plat-icon bg-tt">
+        <svg viewBox="0 0 48 48" fill="white"><path d="M32.47 5c.65 4.32 3.13 7.26 7.53 7.52v7.2c-2.58.26-4.85-.59-7.48-2.22v9.84c0 12.49-13.6 16.39-19.07 7.45-3.51-5.79-1.36-15.94 10.31-16.38v7.57c-.37.06-.75.15-1.12.27-3.27 1.1-5.11 3.47-4.38 6.54.69 2.9 3.93 4.46 6.9 3.44 3.24-1.11 5.41-3.86 5.41-7.27V5h1.9z"/></svg>
+      </div>
+      <div class="plat-info">
+        <div class="plat-name">TikTok</div>
+        <div class="plat-hint" data-th="เปิดหน้า Upload โดยตรง" data-en="Opens Upload page directly">เปิดหน้า Upload โดยตรง</div>
+      </div>
+      <div class="toggle on" id="tog-tt"><div class="toggle-knob"></div></div>
+    </div>
+    <div class="plat-row" onclick="togglePlat('ig')">
+      <div class="plat-icon bg-ig">
+        <svg viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+      </div>
+      <div class="plat-info">
+        <div class="plat-name">Instagram</div>
+        <div class="plat-hint" data-th="เปิดหน้า Reels Create" data-en="Opens Reels Create page">เปิดหน้า Reels Create</div>
+      </div>
+      <div class="toggle on" id="tog-ig"><div class="toggle-knob"></div></div>
+    </div>
+    <div class="plat-row" onclick="togglePlat('fb')">
+      <div class="plat-icon bg-fb">
+        <svg viewBox="0 0 24 24" fill="white"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+      </div>
+      <div class="plat-info">
+        <div class="plat-name">Facebook</div>
+        <div class="plat-hint" data-th="เปิดหน้าโพสต์ Facebook" data-en="Opens Facebook post page">เปิดหน้าโพสต์ Facebook</div>
+      </div>
+      <div class="toggle on" id="tog-fb"><div class="toggle-knob"></div></div>
+    </div>
+    <div class="plat-row" onclick="togglePlat('yt')">
+      <div class="plat-icon bg-yt">
+        <svg viewBox="0 0 24 24" fill="white"><path d="M23.495 6.205a3.007 3.007 0 00-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 00.527 6.205a31.247 31.247 0 00-.522 5.805 31.247 31.247 0 00.522 5.783 3.007 3.007 0 002.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 002.088-2.088 31.247 31.247 0 00.5-5.783 31.247 31.247 0 00-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>
+      </div>
+      <div class="plat-info">
+        <div class="plat-name">YouTube Shorts</div>
+        <div class="plat-hint" data-th="เปิด YouTube Studio Upload" data-en="Opens YouTube Studio Upload">เปิด YouTube Studio Upload</div>
+      </div>
+      <div class="toggle on" id="tog-yt"><div class="toggle-knob"></div></div>
+    </div>
+  </div>
+
+  <div class="gap"></div>
+
+  <!-- ③ QUEUE -->
+  <div id="queueSec" style="display:none">
+    <div class="sec-head">
+      <div class="sec-num">3</div>
+      <div class="sec-title" data-th="โพสต์ทีละแอป" data-en="Post One by One">โพสต์ทีละแอป</div>
+    </div>
+
+    <div class="tip">
+      <span class="tip-icon">💡</span>
+      <span data-th="กดปุ่ม → Caption ถูก copy อัตโนมัติ → อัปคลิป → วาง Caption → Post เสร็จแล้วกลับมาติ๊ก ✓" data-en="Tap button → Caption auto-copied → Upload clip → Paste caption → Post, then come back to tick ✓">กดปุ่ม → Caption ถูก copy อัตโนมัติ → อัปคลิป → วาง Caption → Post เสร็จแล้วกลับมาติ๊ก ✓</span>
+    </div>
+
+    <button class="copy-all-btn" id="cpAllBtn" onclick="copyAll()">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+      <span data-th="Copy Caption + Hashtag ทั้งหมด" data-en="Copy All Caption + Hashtags">Copy Caption + Hashtag ทั้งหมด</span>
+    </button>
+
+    <div class="queue-list" id="queueList"></div>
+
+    <div class="card card-p" style="margin-top:10px">
+      <div style="font-size:13px;font-weight:600;margin-bottom:10px" data-th="เช็กลิสต์" data-en="Checklist">เช็กลิสต์</div>
+      <div id="clList"></div>
+      <div class="prog-wrap">
+        <div class="prog-header">
+          <span data-th="โพสต์แล้ว" data-en="Posted">โพสต์แล้ว</span>
+          <span id="progTxt">0 / 0</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- FAB -->
+<div class="fab-bar">
+  <div class="fab-inner">
+    <button class="fab" id="fabBtn" onclick="fabClick()" disabled>
+      <span id="fabTxt">เขียน Caption ก่อน</span>
+    </button>
+    <div class="fab-hint" id="fabHint">กรอก caption ด้านบนเพื่อเริ่ม</div>
+  </div>
+</div>
+
+<!-- SAVE PRESET MODAL -->
+<div class="modal-bg" id="modalBg" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-title">
+      <span data-th="บันทึกชุด Hashtag" data-en="Save Hashtag Preset">บันทึกชุด Hashtag</span>
+      <button class="modal-close" onclick="closeModalDirect()">×</button>
+    </div>
+    <input class="modal-input" id="presetName" placeholder="ชื่อชุด เช่น รีวิวร้านอาหาร" data-ph-th="ชื่อชุด เช่น รีวิวร้านอาหาร" data-ph-en="Preset name e.g. Food Review">
+    <button class="modal-save-btn" onclick="savePreset()">
+      <span data-th="บันทึก" data-en="Save">บันทึก</span>
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PLATS = {
+  tt:{ name:'TikTok',      url:'https://www.tiktok.com/upload',                    deeplink:'tiktok://upload',                  hint_th:'เปิด TikTok Upload',    hint_en:'Opening TikTok Upload' },
+  ig:{ name:'Instagram',   url:'https://www.instagram.com/reels/create/',           deeplink:'instagram://reels_camera',         hint_th:'เปิด Instagram Reels',  hint_en:'Opening Instagram Reels' },
+  fb:{ name:'Facebook',    url:'https://www.facebook.com/',                         deeplink:'fb://publish/composer/',           hint_th:'เปิด Facebook',         hint_en:'Opening Facebook' },
+  yt:{ name:'YouTube Shorts', url:'https://studio.youtube.com/',                   deeplink:'youtube://upload',                 hint_th:'เปิด YouTube Studio',   hint_en:'Opening YouTube Studio' },
+};
+const PLAT_ORDER = ['tt','ig','fb','yt'];
+
+const TAB_LOGOS = {
+  tt:`<svg viewBox="0 0 48 48" fill="currentColor" style="color:#010101"><path d="M32.47 5c.65 4.32 3.13 7.26 7.53 7.52v7.2c-2.58.26-4.85-.59-7.48-2.22v9.84c0 12.49-13.6 16.39-19.07 7.45-3.51-5.79-1.36-15.94 10.31-16.38v7.57c-.37.06-.75.15-1.12.27-3.27 1.1-5.11 3.47-4.38 6.54.69 2.9 3.93 4.46 6.9 3.44 3.24-1.11 5.41-3.86 5.41-7.27V5h1.9z"/></svg>`,
+  ig:`<svg viewBox="0 0 24 24" fill="#e1306c"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>`,
+  fb:`<svg viewBox="0 0 24 24" fill="#1877f2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>`,
+  yt:`<svg viewBox="0 0 24 24" fill="#ff0000"><path d="M23.495 6.205a3.007 3.007 0 00-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 00.527 6.205a31.247 31.247 0 00-.522 5.805 31.247 31.247 0 00.522 5.783 3.007 3.007 0 002.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 002.088-2.088 31.247 31.247 0 00.5-5.783 31.247 31.247 0 00-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>`,
+};
+
+const PLAT_ICON_HTML = {
+  tt:`<div class="qi-icon bg-tt"><svg viewBox="0 0 48 48" fill="white" style="width:22px;height:22px"><path d="M32.47 5c.65 4.32 3.13 7.26 7.53 7.52v7.2c-2.58.26-4.85-.59-7.48-2.22v9.84c0 12.49-13.6 16.39-19.07 7.45-3.51-5.79-1.36-15.94 10.31-16.38v7.57c-.37.06-.75.15-1.12.27-3.27 1.1-5.11 3.47-4.38 6.54.69 2.9 3.93 4.46 6.9 3.44 3.24-1.11 5.41-3.86 5.41-7.27V5h1.9z"/></svg></div>`,
+  ig:`<div class="qi-icon bg-ig"><svg viewBox="0 0 24 24" fill="white" style="width:22px;height:22px"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></div>`,
+  fb:`<div class="qi-icon bg-fb"><svg viewBox="0 0 24 24" fill="white" style="width:22px;height:22px"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></div>`,
+  yt:`<div class="qi-icon bg-yt"><svg viewBox="0 0 24 24" fill="white" style="width:22px;height:22px"><path d="M23.495 6.205a3.007 3.007 0 00-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 00.527 6.205a31.247 31.247 0 00-.522 5.805 31.247 31.247 0 00.522 5.783 3.007 3.007 0 002.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 002.088-2.088 31.247 31.247 0 00.5-5.783 31.247 31.247 0 00-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg></div>`,
+};
+
+// STATE
+let lang = 'th';
+let captions = {tt:'',ig:'',fb:'',yt:''};
+let curTab = 'tt';
+let hashtags = [];
+let selPlats = new Set(['tt','ig','fb','yt']);
+let postedPlats = new Set();
+let presets = JSON.parse(localStorage.getItem('cs_presets')||'[]');
+
+// INIT
+buildTabs();
+renderPresets();
+updateFab();
+
+// TABS
+function buildTabs(){
+  const row = document.getElementById('tabRow');
+  row.innerHTML = '';
+  PLAT_ORDER.forEach(k=>{
+    if(!selPlats.has(k)) return;
+    const d = document.createElement('div');
+    d.className = 'tab'+(k===curTab?' on':'');
+    d.dataset.k = k;
+    d.onclick = ()=>switchTab(d);
+    d.innerHTML = `<span style="width:14px;height:14px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${TAB_LOGOS[k]}</span>${PLATS[k].name}`;
+    row.appendChild(d);
+  });
+  // ensure curTab is valid
+  if(!selPlats.has(curTab)){
+    curTab = [...selPlats][0]||'tt';
+    buildTabs();
+  }
+  document.getElementById('capArea').value = captions[curTab]||'';
+  updateCharCount();
+}
+
+function switchTab(el){
+  captions[curTab] = document.getElementById('capArea').value;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  curTab = el.dataset.k;
+  document.getElementById('capArea').value = captions[curTab]||'';
+  updatePh();
+  updateCharCount();
+}
+
+function updatePh(){
+  const phs = {
+    tt: lang==='th'?'Caption สำหรับ TikTok...':'TikTok caption...',
+    ig: lang==='th'?'Caption สำหรับ Instagram Reels...':'Instagram Reels caption...',
+    fb: lang==='th'?'Caption สำหรับ Facebook...':'Facebook caption...',
+    yt: lang==='th'?'Title / Description สำหรับ YouTube Shorts...':'YouTube Shorts title / description...',
+  };
+  document.getElementById('capArea').placeholder = phs[curTab]||'';
+}
+
+function onCapType(){
+  captions[curTab] = document.getElementById('capArea').value;
+  updateCharCount();
+  updateFab();
+}
+
+function updateCharCount(){
+  document.getElementById('charC').textContent = (captions[curTab]||'').length;
+}
+
+// COPY CAP
+function copyCap(){
+  const t = captions[curTab]||'';
+  navigator.clipboard.writeText(t).then(()=>{
+    const b = document.getElementById('cpCapBtn');
+    b.classList.add('ok'); b.querySelector('span').textContent = lang==='th'?'Copied!':'Copied!';
+    setTimeout(()=>{ b.classList.remove('ok'); b.querySelector('span').textContent = lang==='th'?'Copy':'Copy'; },2000);
+  });
+}
+
+// HASHTAGS
+function addHash(e){
+  if(e.key==='Enter'||e.key===','){
+    e.preventDefault();
+    const v = e.target.value.trim().replace(/^#/,'').replace(/\s/g,'_');
+    if(!v||hashtags.includes(v)) return;
+    hashtags.push(v); e.target.value=''; renderTags();
+  }
+}
+function renderTags(){
+  const box=document.getElementById('hashBox'), inp=document.getElementById('hashIn');
+  box.querySelectorAll('.htag').forEach(el=>el.remove());
+  hashtags.forEach((tag,i)=>{
+    const s=document.createElement('span'); s.className='htag';
+    s.innerHTML=`#${tag}<button class="htag-x" onclick="rmTag(${i})">×</button>`;
+    box.insertBefore(s,inp);
+  });
+}
+function rmTag(i){ hashtags.splice(i,1); renderTags(); }
+
+// PRESETS
+function openSaveModal(){
+  if(!hashtags.length){ showToast(lang==='th'?'ใส่ hashtag ก่อนนะ 🙏':'Add hashtags first 🙏'); return; }
+  document.getElementById('presetName').value='';
+  document.getElementById('modalBg').classList.add('open');
+  setTimeout(()=>document.getElementById('presetName').focus(),200);
+}
+function closeModal(e){ if(e.target===document.getElementById('modalBg')) closeModalDirect(); }
+function closeModalDirect(){ document.getElementById('modalBg').classList.remove('open'); }
+
+function savePreset(){
+  const name = document.getElementById('presetName').value.trim();
+  if(!name){ showToast(lang==='th'?'ใส่ชื่อชุดด้วยนะ':'Enter a preset name'); return; }
+  presets.push({name, tags:[...hashtags]});
+  localStorage.setItem('cs_presets', JSON.stringify(presets));
+  renderPresets();
+  closeModalDirect();
+  showToast(lang==='th'?`✓ บันทึก "${name}" แล้ว`:`✓ Saved "${name}"`);
+}
+
+function renderPresets(){
+  const row = document.getElementById('presetRow');
+  row.innerHTML='';
+  presets.forEach((p,i)=>{
+    const d=document.createElement('div'); d.className='preset-chip';
+    d.innerHTML=`${p.name} <button style="margin-left:2px;background:none;border:none;cursor:pointer;font-size:11px;color:var(--text3);padding:0" onclick="event.stopPropagation();deletePreset(${i})">×</button>`;
+    d.onclick=(e)=>{ if(e.target.tagName!=='BUTTON') loadPreset(i); };
+    row.appendChild(d);
+  });
+  const add=document.createElement('div'); add.className='preset-chip save-btn';
+  add.innerHTML=`<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-th="บันทึกชุดนี้" data-en="Save preset">${lang==='th'?'บันทึกชุดนี้':'Save preset'}</span>`;
+  add.onclick=openSaveModal;
+  row.appendChild(add);
+}
+
+function loadPreset(i){
+  const p=presets[i];
+  p.tags.forEach(t=>{ if(!hashtags.includes(t)) hashtags.push(t); });
+  renderTags();
+  showToast(lang==='th'?`✓ โหลด "${p.name}" แล้ว`:`✓ Loaded "${p.name}"`);
+}
+
+function deletePreset(i){
+  presets.splice(i,1);
+  localStorage.setItem('cs_presets',JSON.stringify(presets));
+  renderPresets();
+}
+
+// PLATFORM TOGGLE
+function togglePlat(k){
+  const tog=document.getElementById('tog-'+k);
+  if(selPlats.has(k)){ selPlats.delete(k); tog.classList.remove('on'); }
+  else { selPlats.add(k); tog.classList.add('on'); }
+  if(selPlats.has(curTab)||selPlats.size===0){}
+  else { curTab=[...selPlats][0]; }
+  buildTabs(); updateFab();
+}
+
+// FAB
+function updateFab(){
+  const fab=document.getElementById('fabBtn');
+  const txt=document.getElementById('fabTxt');
+  const hint=document.getElementById('fabHint');
+  const hasCap = Object.values(captions).some(v=>v.trim().length>0);
+  if(!hasCap){
+    fab.disabled=true;
+    txt.textContent=lang==='th'?'เขียน Caption ก่อน ✍️':'Write a caption first ✍️';
+    hint.textContent=lang==='th'?'กรอก caption ในช่องด้านบน':'Fill in the caption above';
+  } else if(selPlats.size===0){
+    fab.disabled=true;
+    txt.textContent=lang==='th'?'เลือกช่องทางก่อน':'Select channels first';
+    hint.textContent='';
+  } else {
+    fab.disabled=false;
+    txt.textContent=lang==='th'?`เริ่มโพสต์ (${selPlats.size} ช่องทาง) 🚀`:`Start Posting (${selPlats.size} channels) 🚀`;
+    hint.textContent=lang==='th'?'Caption จะถูก copy ให้อัตโนมัติทุกครั้ง':'Caption auto-copies every time';
+  }
+}
+
+function fabClick(){
+  captions[curTab]=document.getElementById('capArea').value;
+  buildQueue();
+  document.getElementById('queueSec').style.display='block';
+  setTimeout(()=>document.getElementById('queueSec').scrollIntoView({behavior:'smooth',block:'start'}),80);
+}
+
+// QUEUE
+function buildQueue(){
+  const list=document.getElementById('queueList');
+  const cl=document.getElementById('clList');
+  list.innerHTML=''; cl.innerHTML='';
+  postedPlats.clear();
+  const platsArr=PLAT_ORDER.filter(k=>selPlats.has(k));
+  platsArr.forEach((k,idx)=>{
+    const p=PLATS[k];
+
+    // Queue row
+    const div=document.createElement('div');
+    div.className='queue-item'+(idx===0?' active-item':'');
+    div.id='qi-'+k;
+    div.innerHTML=`
+      ${PLAT_ICON_HTML[k]}
+      <div class="qi-info">
+        <div class="qi-name">${p.name}</div>
+        <div class="qi-sub" id="qsub-${k}">${lang==='th'?p.hint_th:p.hint_en}</div>
+      </div>
+      <button class="qi-btn ${idx===0?'go':'wait'}" id="qbtn-${k}" onclick="openPlat('${k}')" ${idx>0?'disabled':''}>
+        ${idx===0?(lang==='th'?'เปิดแอป →':'Open App →'):(lang==='th'?'รอ...':'Wait...')}
+      </button>
+    `;
+    list.appendChild(div);
+
+    // Checklist row
+    const ci=document.createElement('div');
+    ci.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bg3);font-size:13px';
+    ci.innerHTML=`
+      <div class="cl-box" id="clb-${k}" onclick="tickPlat('${k}')">
+        <svg width="11" height="11" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 14 14"><polyline points="2,7 5.5,10.5 12,3"/></svg>
+      </div>
+      <div style="flex:1;font-weight:500">${p.name}</div>
+      <div style="font-size:11px;color:var(--text3)" id="cls-${k}">${lang==='th'?'รอโพสต์':'Pending'}</div>
+    `;
+    if(idx===platsArr.length-1) ci.style.borderBottom='none';
+    cl.appendChild(ci);
+  });
+  updateProgress();
+}
+
+function openPlat(k){
+  const fullText = buildFull(k);
+  navigator.clipboard.writeText(fullText).catch(()=>{});
+  showToast(lang==='th'?`✓ Copy แล้ว! กำลังเปิด ${PLATS[k].name}`:`✓ Copied! Opening ${PLATS[k].name}`);
+
+  // Try deep link first on mobile, fallback to web URL
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  if(isMobile){
+    const dl = PLATS[k].deeplink;
+    const start = Date.now();
+    window.location.href = dl;
+    setTimeout(()=>{
+      if(Date.now()-start < 2000) window.open(PLATS[k].url,'_blank');
+    },1200);
+  } else {
+    window.open(PLATS[k].url,'_blank');
+  }
+}
+
+function buildFull(k){
+  const cap = captions[k]||captions[curTab]||'';
+  const hs = hashtags.map(t=>'#'+t).join(' ');
+  return cap+(hs?'\n\n'+hs:'');
+}
+
+function tickPlat(k){
+  const box=document.getElementById('clb-'+k);
+  const st=document.getElementById('cls-'+k);
+  const qi=document.getElementById('qi-'+k);
+  const qbtn=document.getElementById('qbtn-'+k);
+
+  if(postedPlats.has(k)){
+    postedPlats.delete(k);
+    box.classList.remove('on');
+    st.textContent=lang==='th'?'รอโพสต์':'Pending';
+    st.style.color='var(--text3)';
+    qi.classList.remove('done-item');
+    qbtn.className='qi-btn go'; qbtn.disabled=false;
+    qbtn.textContent=lang==='th'?'เปิดแอป →':'Open App →';
+  } else {
+    postedPlats.add(k);
+    box.classList.add('on');
+    st.textContent=lang==='th'?'โพสต์แล้ว ✓':'Posted ✓';
+    st.style.color='var(--green-text)';
+    qi.classList.remove('active-item'); qi.classList.add('done-item');
+    qbtn.className='qi-btn done-btn'; qbtn.disabled=true;
+    qbtn.textContent='✓ Done';
+    // activate next
+    const arr=PLAT_ORDER.filter(x=>selPlats.has(x));
+    const idx=arr.indexOf(k);
+    if(idx+1<arr.length){
+      const nk=arr[idx+1];
+      if(!postedPlats.has(nk)){
+        const nqi=document.getElementById('qi-'+nk);
+        const nbtn=document.getElementById('qbtn-'+nk);
+        nqi.classList.add('active-item');
+        nbtn.className='qi-btn go'; nbtn.disabled=false;
+        nbtn.textContent=lang==='th'?'เปิดแอป →':'Open App →';
+      }
+    }
+  }
+  updateProgress();
+}
+
+function updateProgress(){
+  const tot=selPlats.size, done=postedPlats.size;
+  document.getElementById('progTxt').textContent=`${done} / ${tot}`;
+  document.getElementById('progFill').style.width=tot?(done/tot*100)+'%':'0%';
+  if(done===tot&&tot>0) showToast(lang==='th'?'🎉 โพสต์ครบทุกช่องทางแล้ว!':'🎉 All platforms posted!');
+}
+
+// COPY ALL
+function copyAll(){
+  const text=buildFull(curTab);
+  navigator.clipboard.writeText(text).then(()=>{
+    const b=document.getElementById('cpAllBtn');
+    b.classList.add('ok');
+    const s=b.querySelector('span');
+    const orig=s.textContent;
+    s.textContent=lang==='th'?'✓ Copied! Paste ได้เลย':'✓ Copied! Ready to paste';
+    setTimeout(()=>{ b.classList.remove('ok'); s.textContent=orig; },2500);
+    showToast(lang==='th'?'✓ Copy Caption + Hashtag แล้ว!':'✓ Caption + Hashtags copied!');
+  });
+}
+
+// THEME
+function toggleTheme(){
+  const d=document.documentElement;
+  const isDark=d.getAttribute('data-theme')==='dark';
+  d.setAttribute('data-theme',isDark?'light':'dark');
+  document.getElementById('themeIco').textContent=isDark?'🌙':'☀️';
+}
+
+// LANG
+function toggleLang(){
+  lang=lang==='th'?'en':'th';
+  document.getElementById('langFlag').textContent=lang==='th'?'🇹🇭':'🇺🇸';
+  document.getElementById('langTxt').textContent=lang==='th'?'TH':'EN';
+  document.querySelectorAll('[data-th]').forEach(el=>{
+    el.textContent=lang==='th'?el.dataset.th:el.dataset.en;
+  });
+  document.querySelectorAll('[data-ph-th]').forEach(el=>{
+    el.placeholder=lang==='th'?el.dataset.phTh:el.dataset.phEn;
+  });
+  updatePh(); updateFab(); renderPresets();
+  if(document.getElementById('queueSec').style.display!=='none') buildQueue();
+}
+
+// TOAST
+let toastT;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+updatePh();
+</script>
+</body>
+</html>
